@@ -27,12 +27,15 @@
 
   var A11y = {
     LEVELS: LEVELS,
-    /** 'high' | 'low' | 'off' (lo desconocido cuenta como 'high'). */
-    quality: function () { var q = U.session.fxQuality; return q === 'low' || q === 'off' ? q : 'high'; },
+    /** 'high' | 'low' | 'off' (lo desconocido cuenta como 'high'). Si el juego se arrastraba, perf.js puso un tope automático (U.session.fxCap) que solo puede BAJAR la calidad elegida. */
+    quality: function () {
+      var q = U.session.fxQuality; q = q === 'low' || q === 'off' ? q : 'high';
+      var c = U.session.fxCap; return c === 'off' || (c === 'low' && q === 'high') ? c : q;
+    },
     calm: function () { return U.session.calm === true; },
     /** true / false que se alternan `rate` veces por segundo; con REDUCIR MOVIMIENTO se queda fijo en true (aviso encendido, sin parpadeo). */
     blink: function (t, rate) { return A11y.calm() ? true : Math.floor(t * rate) % 2 === 0; },
-    setQuality: function (q) { U.session.fxQuality = q === 'low' || q === 'off' ? q : 'high'; U.Save.persist(); },
+    setQuality: function (q) { U.session.fxQuality = q === 'low' || q === 'off' ? q : 'high'; U.session.fxCap = null; U.Save.persist(); },   // elegir de nuevo quita el tope automático
     setCalm: function (on) { U.session.calm = !!on; U.Save.persist(); },
     /** Alto que ocupa el panel con ancho `w`. */
     height: function (w, mob) { return layout(w, mob).h; },

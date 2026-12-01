@@ -83,7 +83,7 @@ function makeScene(layout, input, json) {
   const scene = { changes: [], objects: [], layer: mkLayer,
     createObject(n) { const d = layout.objects.find((o) => o.name === n); assert.ok(d, `objeto "${n}" no declarado en la escena ${layout.name}`); const o = mockObject(d); scene.objects.push(o); return o; },
     getLayer(n) { assert.ok(layers.includes(n), `capa inexistente "${n}"`); return mkLayer(n); },
-    getElapsedTime: () => 100, requestChange(c, n) { scene.changes.push([c, n]); },
+    noPerf: true, elapsed: 100, getElapsedTime: () => scene.elapsed, requestChange(c, n) { scene.changes.push([c, n]); },
     getGame: () => ({ getInputManager: () => input, getJsonManager: () => json, getSoundManager: () => SND }) };
   return scene;
 }
@@ -2014,4 +2014,50 @@ test('celular: la app LINEAS avisa que la LÍNEA 12 (dorada) NO ESTÁ INCLUIDA, 
     // si algún día se agrega la Línea 12 a los datos, el aviso desaparece solo
     u().run.data.lines['12'] = { name: 'Línea 12', color: '#C9A227', colorName: 'dorada' }; s.frame(3); assert.equal(t('ph:ln12') === 'LÍNEA 12' && t('ph:ls12') === 'NO INCLUIDA', false, 'con la línea en los datos ya no dice NO INCLUIDA'); delete u().run.data.lines['12'];
   });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Rendimiento (src/perf.js): si el juego se arrastra, los efectos bajan solos; el contador F3
+// ---------------------------------------------------------------------------------------------------------------------
+const perfLevel = (ms, q) => {
+  const U = freshU(); U.session.fxQuality = q || 'high'; U.session.fxCap = null;
+  const s = session('Nivel'); s.frame(3); s.scene.noPerf = false; s.scene.elapsed = ms; s.scene._um.modal = null;
+  return s;
+};
+test('perf: con pocos FPS los efectos bajan solos (alta → baja → apagada) sin cambiar ni guardar lo que se eligió', () => {
+  const s = perfLevel(40);                                   // 25 FPS
+  const U = s.U, A = U.A11y, fx = () => s.scene._um.fx;
+  s.frame(100); assert.equal(A.quality(), 'high', 'los primeros segundos de la escena no cuentan (se cargan texturas)');
+  s.frame(80); assert.equal(A.quality(), 'high', 'una sola ventana mala no basta');
+  s.frame(40); assert.equal(A.quality(), 'low', 'dos ventanas seguidas por debajo de 40 FPS bajan un escalón');
+  assert.equal(U.session.fxQuality, 'high', 'lo elegido en ACCESIBILIDAD no se toca');
+  assert.equal(U.Perf.state.drops, 1); assert.equal(U.Perf.state.last.to, 'low');
+  const nHigh = Object.values(fx().stage.pool).filter((o) => !o._umv.h).length;
+  s.frame(80); const nLow = Object.values(fx().stage.pool).filter((o) => !o._umv.h).length; assert.ok(nLow < nHigh, 'con calidad baja se ven menos sprites: ' + nHigh + ' → ' + nLow);
+  s.frame(160); assert.equal(A.quality(), 'off', 'si sigue lento, baja otro escalón');
+  s.frame(3); assert.ok(Object.values(fx().stage.pool).every((o) => o._umv.h === true), 'sin efectos: todo el escenario de efectos queda oculto');
+  assert.equal(s.scene._um.map.softShadow, false, 'vuelve la sombra sencilla del jugador');
+  s.frame(400); assert.equal(U.Perf.state.drops, 2, 'ya no hay más que bajar');
+  U.Save._store = () => null; U.Save.persist();             // (sin almacenamiento en la prueba) el tope jamás entra en lo guardado
+  A.setQuality('high'); assert.equal(A.quality(), 'high', 'volver a elegir ALTA quita el tope automático'); assert.equal(U.session.fxCap, null);
+  U.session.fxQuality = 'high'; U.session.fxCap = null;
+});
+test('perf: con buenos FPS, o con saltos largos de un cambio de pestaña, no baja nada', () => {
+  const fast = perfLevel(16); fast.frame(900); assert.equal(fast.U.A11y.quality(), 'high'); assert.ok(!fast.U.session.fxCap);
+  assert.ok(fast.U.Perf.state.fps >= 55, 'mide ~60 FPS: ' + fast.U.Perf.state.fps);
+  const away = perfLevel(900); away.frame(300); assert.equal(away.U.A11y.quality(), 'high', 'un fotograma de casi 1 s (pestaña oculta) no cuenta'); assert.ok(!away.U.session.fxCap);
+  const mix = perfLevel(16); for (let i = 0; i < 40; i++) { mix.scene.elapsed = i % 20 === 0 ? 700 : 16; mix.frame(20); } assert.ok(!mix.U.session.fxCap, 'saltos sueltos no bajan la calidad');
+});
+test('perf: el tope automático solo BAJA la calidad elegida (nunca la sube) y con "off" elegido se queda en off', () => {
+  const U = freshU(); const A = U.A11y;
+  U.session.fxQuality = 'low'; U.session.fxCap = 'low'; assert.equal(A.quality(), 'low'); U.session.fxCap = 'off'; assert.equal(A.quality(), 'off');
+  U.session.fxQuality = 'off'; U.session.fxCap = 'low'; assert.equal(A.quality(), 'off', 'el tope no sube lo que la persona apagó');
+  U.session.fxQuality = 'high'; U.session.fxCap = null; assert.equal(A.quality(), 'high');
+});
+test('perf: F3 muestra y oculta el contador de FPS en el Nivel y en el Menú', () => {
+  const s = perfLevel(16); s.frame(200);
+  const t = (sc) => { const o = globalThis.gdjs.UrbanMex.UI.of(sc).pool.t['UI:perf']; return o && !o.hidden ? o.text : null; };
+  assert.equal(t(s.scene), null); KEYS.add('F3'); s.frame(1); assert.match(t(s.scene), /^FPS \d+ +PEOR \d+ms +JS [\d.]+ms +FX ALTA$/);
+  KEYS.add('F3'); s.frame(1); assert.equal(t(s.scene), null, 'F3 otra vez lo oculta');
+  const m = session('Menu'); m.frame(3); KEYS.add('F3'); m.frame(1); assert.match(t(m.scene), /FPS/); KEYS.add('F3'); m.frame(1); assert.equal(t(m.scene), null);
 });

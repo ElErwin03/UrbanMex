@@ -315,7 +315,7 @@
   }
 
   U.Scenes.menu = function (scene) {
-    var ui = U.UI.of(scene), m = scene._um || init(scene), dt = Math.min(0.1, scene.getElapsedTime() / 1000), data = U.Data.ready(scene);
+    var t0 = U.Perf.begin(), ui = U.UI.of(scene), m = scene._um || init(scene), dt = Math.min(0.1, scene.getElapsedTime() / 1000), data = U.Data.ready(scene);
     U.Save.load(); if (!U.session.swept) { U.session.swept = true; U.Achievements.sweep(); }   // logros de progreso que ya se cumplían antes de existir
     m.t += dt; ui.begin();
     var rx = ui.px, ry = ui.py; if (m.confirmExit) { ui.px = -9999; ui.py = -9999; }   // con la ventana de salida abierta, nada de abajo responde al ratón
@@ -327,6 +327,7 @@
     m.fx.update(dt, m);
     U.Audio.tick(scene, 'menu', dt);                                   // música tranquila y tren lejano cada 60 s
     ui.px = rx; ui.py = ry; if (m.confirmExit) drawConfirmExit(scene, ui, m);
+    U.Perf.frame(scene, ui, t0);
     ui.end();
   };
 })();

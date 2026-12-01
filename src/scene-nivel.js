@@ -349,6 +349,7 @@
   U.Scenes.nivel = function (scene) {
     var data = U.Data.ready(scene), ui = U.UI.of(scene);
     if (!data) { ui.begin(); ui.text('load', 'CARGANDO...', 640, 340, { size: 16, align: 'center' }); ui.end(); return; }
+    var t0 = U.Perf.begin();                                    // perf.js: mide el fotograma y baja los efectos si el juego se arrastra
     var um = scene._um || init(scene, data), run = um.run, rdt = Math.min(0.1, scene.getElapsedTime() / 1000), dt = um.paused ? 0 : rdt;
     ui.begin();
     if (um.geoMob !== ui.mob) { um.geoMob = ui.mob; um.map.phoneX1 = ui.mob ? 826 : 906; um.map.setPhoneOpen(um.phone.open); }   // el celular es más ancho en modo celular
@@ -403,6 +404,7 @@
     um.map.update(dt, run, ui, um.hover, um.selected);
     um.fx.update(dt, um.hover, um.selected);
     U.Audio.tick(scene, 'nivel', rdt, { alert: U.Audio.danger(run), paused: um.paused });   // música del nivel, tren lejano cada 60 s y latido de apuro con < 15 % de tiempo o dinero
+    U.Perf.frame(scene, ui, t0);
     ui.end();
 
     if (um.exitToMenu) { scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu'); return; }

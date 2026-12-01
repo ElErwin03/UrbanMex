@@ -39,6 +39,7 @@ tests/                 pruebas (lógica + proyecto completo sobre un motor simul
 | `phone` | celular: Noticias, Ruta, Saldo, Ajustes | sí |
 | `fx` | efectos visuales: iluminación dinámica, partículas, bruma, viñeta (ver *Efectos visuales*) | sí |
 | `a11y` | ajustes de accesibilidad: calidad de efectos y reducir movimiento (ver *Accesibilidad*) | sí |
+| `perf` | vigila los FPS y baja los efectos solos si el juego se arrastra; contador con F3 (ver *Rendimiento*) | sí |
 | `audio` | música de fondo, tren lejano cada 60 s y efectos de interfaz (ver *Música y sonido*) | sí |
 | `scene-*` | controlador de cada escena (Menu, Tutorial, Nivel, Resultado) | sí |
 
@@ -203,7 +204,7 @@ Se pausa con **Esc**, con **P** o con el botón **PAUSA** de la barra de arriba 
 
 Dos ajustes, que se guardan en el navegador junto con el progreso (`fx` y `calm`; un valor dañado se ignora):
 
-- **Efectos visuales:** `ALTOS` (por defecto), `BAJOS` o `NINGUNO`. Aplica al empezar el siguiente nivel.
+- **Efectos visuales:** `ALTOS` (por defecto), `BAJOS` o `NINGUNO`. Se aplican de inmediato (si el juego se arrastra, `perf.js` también los baja solo; ver *Rendimiento*).
 - **Reducir movimiento:** apagado por defecto. Al encenderlo el borde rojo del apuro queda fijo (sin latido), el asalto no destella ni sacude el mapa (el borde y la onda siguen avisando), y los parpadeos y temblores del HUD y del celular se quedan fijos.
 - **Aviso que no depende del color:** cuando algo se agota, el HUD muestra además un `!` junto a la barra de energía, el dinero o la hora, con o sin reducir movimiento.
 - **Dónde está:** Menú → `AJUSTES` → `ACCESIBILIDAD`; dentro del nivel, en la pausa (`ACCESIBILIDAD`) y en el celular (`AJUSTES` → `ACCESIBILIDAD >`). Esc vuelve al menú de pausa.
@@ -302,6 +303,8 @@ Una ruta nueva **cada día, igual para todos los jugadores**, y **100% sin inter
 - **Vista previa:** `node tools/dump_scene.js . Menu m.json --daily pending|retry|done|perfect|locked --streak 5`, `... Nivel n.json --dlevel` y `... Resultado r.json --dresult win|lose --stars 2 --first 1 --streak 3`; `tools/audit_all.sh` ya los revisa.
 
 ## Rendimiento
+**Se arrastra después de unos segundos (PC modesta).** El JS del juego es barato (~3 ms y ~340 llamadas por fotograma con el mapa quieto, memoria estable), así que lo que pesa es dibujar: las luces, la niebla, el polvo y los brillos de `fx.js`. Por eso `src/perf.js` mide el tiempo REAL entre fotogramas (sin el tope de 0.1 s de la lógica) en ventanas de 3 s, ignorando los primeros 2.5 s de cada escena y los saltos de más de 0.5 s (cambio de pestaña); si dos ventanas seguidas quedan por debajo de 40 FPS baja un escalón la calidad de los efectos (alta → baja → apagada) con `U.session.fxCap`. El tope vive solo en la sesión: no se guarda, no cambia lo elegido en ACCESIBILIDAD, y volver a elegir `ALTOS` lo quita. La calidad ahora se aplica en vivo (antes solo al empezar la escena). **F3** muestra un contador (`FPS · PEOR fotograma · JS por fotograma · calidad`): si los FPS son bajos pero `JS` es de pocos ms, el cuello de botella es la tarjeta gráfica y no el código.
+
 Medido con `node --expose-gc tools/perf.js . --frames 300` (motor simulado que cuenta lo que el juego le pide a GDevelop en cada fotograma; con `--marks` comprueba que los objetos se estabilicen y no haya fugas). No mide el costo de dibujo (PIXI/WebGL): eso solo se ve en GDevelop.
 - **Vías del mapa**: son cientos de trazos y GDevelop vuelve a triangular el Shape Painter completo cada vez que se borra y se redibuja. Ahora se dibujan una vez y solo se repiten si cambia su firma (estación bloqueada, tramo lento o línea resaltada). Los pulsos, el faro de la meta y la sombra del jugador van en otro Dibujante (`pulse`) con unos 30 trazos.
 - **Setters repetidos**: textos, íconos, estaciones, jugador y sprites de efectos solo llaman a `setColor`, `setOpacity`, `setPosition`, `setScale`, `setZOrder`, `setCharacterSize` y `hide` si el valor cambió (`util.diff`, `core.js`). GDevelop vuelve a armar un texto con cada `setColor` aunque no cambie.
