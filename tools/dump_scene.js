@@ -45,7 +45,7 @@ const input = { x: 0, y: 0, down: false, rel: false, wheel: 0, getCursorX() { re
 const jsonMgr = { getLoadedJson(n) { return JSON.parse(fs.readFileSync(path.join(PROJ, res[n].file), 'utf8')); }, isJsonLoaded: () => true, loadJson() {} };
 const scene = { changes: [], createObject(n) { const d = layout.objects.find((x) => x.name === n); if (!d) throw new Error('objeto "' + n + '" no declarado en ' + layout.name); return mock(d); },
   getLayer(n) { if (!layers.includes(n)) throw new Error('capa inexistente "' + n + '"'); return mkLayer(n); },
-  getElapsedTime: () => 100, requestChange(c, n) { scene.changes.push([c, n]); }, getGame: () => ({ getInputManager: () => input, getJsonManager: () => jsonMgr }) };
+  noPerf: true, getElapsedTime: () => 100, requestChange(c, n) { scene.changes.push([c, n]); }, getGame: () => ({ getInputManager: () => input, getJsonManager: () => jsonMgr }) };
 globalThis.gdjs = { SceneChangeRequest: { CONTINUE: 0, PUSH_SCENE: 1, POP_SCENE: 2, REPLACE_SCENE: 3, CLEAR_SCENES: 4, STOP_GAME: 5 } };
 
 const ext = {}; project.externalEvents.forEach((e) => { ext[e.name] = e.events.filter((x) => x.type.endsWith('JsCode')).map((x) => new Function('runtimeScene', 'eventsFunctionContext', x.inlineCode.join('\n'))); });

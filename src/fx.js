@@ -119,7 +119,11 @@
       for (var i = 0; i < n; i++) this.sparks.push({ id: st.id, ox: util.range(rnd, -16, 16), oy: -util.range(rnd, 14, 40), ph: rnd() * 6.28, sp: util.range(rnd, 1.4, 2.6), size: util.range(rnd, 14, 24), goal: st.id === lv.goal });
     }, this);
   }
+  /** La calidad cambió con la escena abierta (perf.js la baja sola si el juego se arrastra): se rehace la atmósfera con la nueva y, en "off", todo se oculta. */
+  LevelFX.prototype._setQuality = function (q) { this.q = q; this.atmos = new Atmos(ATMOS.level, q); this.um.map.softShadow = q !== 'off'; if (q === 'off') this.rob = null; };
   LevelFX.prototype.update = function (dt, hoverId, selId) {
+    var nq = quality(); if (nq !== this.q) this._setQuality(nq);
+    if (this.q === 'off') { this.stage.begin(); this.stage.end(); return; }          // sin efectos: los sprites del escenario quedan ocultos
     var um = this.um, run = um.run, map = um.map, d = um.data, cfg = d.config, lv = run.level, st = this.stage, cam = map.cam;
     this.t += dt; var t = this.t, pulse = 0.5 + 0.5 * Math.sin(t * 6);
     st.begin();
@@ -221,6 +225,7 @@
 
   /** ¡Te asaltaron! stolen = dinero perdido (más dinero, más monedas volando). Lo llama la escena del nivel; con calidad "off" no hay efecto. */
   LevelFX.prototype.robbery = function (stolen) {
+    if (this.q === 'off') return;                                                    // sin efectos tampoco hay sacudida (igual que con los efectos apagados desde el inicio)
     var rnd = util.seeded(900 + (stolen | 0)), n = this.q === 'low' ? 5 : clamp(6 + Math.round(stolen / 12), 8, 16), coins = [];
     for (var i = 0; i < n; i++) { var ang = -Math.PI / 2 + util.range(rnd, -1.25, 1.25), v = util.range(rnd, 170, 330); coins.push({ vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 60, size: util.range(rnd, 30, 46), ph: rnd() * 6.28 }); }
     this.rob = { t: 0, n: coins, stolen: stolen };
@@ -232,6 +237,8 @@
   // ====================================================================================================================
   function MenuFX(scene) { this.q = quality(); this.t = 0; this.stage = new Stage(scene); this.atmos = new Atmos(ATMOS.menu, this.q); }
   MenuFX.prototype.update = function (dt, m) {
+    var nq = quality(); if (nq !== this.q) { this.q = nq; this.atmos = new Atmos(ATMOS.menu, nq); }
+    if (this.q === 'off') { this.stage.begin(); this.stage.end(); return; }
     var st = this.stage, t = (this.t += dt), pulse = 0.5 + 0.5 * Math.sin(t * 2);
     st.begin();
     st.spr('sky', 'haze_t', W / 2, 150, W, 300, { z: 1, color: '120;86;190', opacity: 70, blend: BLEND.add });
@@ -259,6 +266,8 @@
   // ====================================================================================================================
   function AmbientFX(scene, tone) { this.q = quality(); this.t = 0; this.tone = tone || 'neutral'; this.stage = new Stage(scene); this.atmos = new Atmos(ATMOS.ambient, this.q); }
   AmbientFX.prototype.update = function (dt, tone) {
+    var nq = quality(); if (nq !== this.q) { this.q = nq; this.atmos = new Atmos(ATMOS.ambient, nq); }
+    if (this.q === 'off') { this.stage.begin(); this.stage.end(); return; }
     var st = this.stage, t = (this.t += dt), tn = tone || this.tone, pulse = 0.5 + 0.5 * Math.sin(t * 1.2);
     var glow = tn === 'win' ? '70;210;120' : tn === 'lose' ? '220;70;60' : '255;130;70';
     st.begin();
