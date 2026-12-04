@@ -1,6 +1,7 @@
 {
   "name": "urbanmex",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Supervivencia Urbana - Metro CDMX (GDevelop). Pruebas de la lógica y del proyecto generado.",
   "scripts": {
     "test": "node --test tests/rules.test.js tests/smoke.test.js",

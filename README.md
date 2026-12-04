@@ -3,6 +3,11 @@
 Juego 2D pixel-art para **PC con Windows** (exportable desde GDevelop): llega de tu casa a tu destino por el Metro de la CDMX
 antes de que anochezca, usando el celular (noticias) como única guía. Basado en el *Lienzo del Modelo de Juego*.
 
+## Derechos de autor
+© 2026 Fabian Enrique Real Ramirez, Edwin Alberto Barrera Franco y Oscar René Domínguez. **Todos los derechos reservados.**
+Se autoriza a la **Unidad Académica de Economía de la Universidad Autónoma de Nayarit** a descargar, instalar y probar el videojuego
+para uso no remunerado. Las condiciones completas y las licencias de terceros (fuente Press Start 2P, motor GDevelop) están en [`LICENSE`](LICENSE).
+
 ## Cómo abrirlo
 1. Abre **GDevelop 5.6+** → *Abrir proyecto* → `My project/UrbanMex.json`.
 2. Escena inicial: `Menu`. Pulsa *Vista previa*. Exporta desde *Archivo → Exportar*.
