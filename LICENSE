@@ -1,0 +1,26 @@
+UrbanMex (Supervivencia Urbana — Metro CDMX)
+Copyright © 2026 Fabian Enrique Real Ramirez, Edwin Alberto Barrera Franco y Oscar René Domínguez.
+Todos los derechos reservados.
+
+El código, los datos, el arte, el audio y el proyecto de GDevelop de este repositorio son obra de sus
+autores y están protegidos por la ley de derechos de autor. Salvo lo que se autoriza abajo, nadie puede
+copiarlos, modificarlos, distribuirlos, publicarlos, venderlos ni usarlos para crear obras derivadas
+sin permiso por escrito de los autores.
+
+AUTORIZACIÓN A LA UNIDAD ACADÉMICA DE ECONOMÍA
+
+Los autores autorizan a la Unidad Académica de Economía de la Universidad Autónoma de Nayarit, a su
+personal docente y a su estudiantado a descargar, instalar, ejecutar y probar el videojuego, solo para
+uso no remunerado: sin cobrar por el acceso ni por su uso y sin recibir pago o beneficio económico por
+ello. Esta autorización no permite vender, sublicenciar, modificar ni redistribuir el videojuego fuera
+de la Unidad Académica, y no transfiere ningún derecho de autor.
+
+COMPONENTES DE TERCEROS
+
+Lo siguiente no es obra de los autores y conserva su propia licencia:
+- La fuente Press Start 2P (My project/assets/fonts/), bajo la SIL Open Font License 1.1 (ver OFL.txt
+  en esa carpeta).
+- El motor GDevelop y sus bibliotecas, que se incluyen al exportar el juego, bajo sus propias licencias.
+
+UrbanMex es un proyecto escolar sin fines de lucro y no está afiliado al Sistema de Transporte
+Colectivo Metro de la Ciudad de México.

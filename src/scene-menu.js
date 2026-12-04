@@ -28,7 +28,7 @@
       { first: 'Edwin Alberto', last: 'Barrera Franco', role: 'Diseñador' },
       { first: 'Oscar', last: 'René Domínguez', role: 'Colaborador' }
     ],
-    madeWith: ['Hecho con GDevelop 5. Arte y audio generados con codigo (carpeta tools).', 'Proyecto escolar sin fines de lucro, no afiliado al Metro de la CDMX.']
+    madeWith: ['Hecho con GDevelop 5. Arte y audio generados con codigo (carpeta tools).', 'Proyecto escolar sin fines de lucro, no afiliado al Metro de la CDMX.', '© 2026 sus autores. Todos los derechos reservados (archivo LICENSE).']
   };
 
   var go = function (scene, name) { scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, name); };

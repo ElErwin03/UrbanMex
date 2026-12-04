@@ -54,6 +54,6 @@
     // ---- créditos
     'EQUIPO': 'TEAM', 'Colaborador': 'Contributor', 'Diseñador': 'Designer', 'Desarrollo del juego': 'Game development', 'REALIZADO EN': 'MADE AT', 'Universidad Autónoma de Nayarit': 'Universidad Autónoma de Nayarit', 'Unidad Académica de Economía': 'Academic Unit of Economics',
     'Proyecto escolar desarrollado en estas instituciones.': 'School project developed at these institutions.', 'Hecho con GDevelop 5. Arte y audio generados con codigo (carpeta tools).': 'Made with GDevelop 5. Art and audio generated with code (tools folder).',
-    'Proyecto escolar sin fines de lucro, no afiliado al Metro de la CDMX.': 'Non-profit school project, not affiliated with the CDMX Metro.', 'Universidad': 'University'
+    'Proyecto escolar sin fines de lucro, no afiliado al Metro de la CDMX.': 'Non-profit school project, not affiliated with the CDMX Metro.', '© 2026 sus autores. Todos los derechos reservados (archivo LICENSE).': '© 2026 its authors. All rights reserved (LICENSE file).', 'Universidad': 'University'
   });
 })();
