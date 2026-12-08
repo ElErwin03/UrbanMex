@@ -1,7 +1,7 @@
 /* UrbanMex · lang-en-data — inglés: noticias del celular, textos de los niveles y de los eventos del día (ver i18n.js). */
 (function () {
   var U = gdjs.UrbanMex;
-  if (!U.I18n) return;
+  if (!U.I18n || !U.I18n.once('lang-en-data')) return;                 // se carga una sola vez (el código de los módulos corre en cada fotograma)
   U.I18n.add('en', {
     // ---- días de la semana y nombres de líneas
     'LUNES': 'MONDAY', 'MARTES': 'TUESDAY', 'MIÉRCOLES': 'WEDNESDAY', 'MIERCOLES': 'WEDNESDAY', 'JUEVES': 'THURSDAY', 'VIERNES': 'FRIDAY',

@@ -1,7 +1,7 @@
 /* UrbanMex · lang-en-play — inglés: reglas (por qué no puedes viajar), eventos del día, noticias del juego y modo infinito (ver i18n.js). */
 (function () {
   var U = gdjs.UrbanMex;
-  if (!U.I18n) return;
+  if (!U.I18n || !U.I18n.once('lang-en-play')) return;                 // se carga una sola vez (el código de los módulos corre en cada fotograma)
   U.I18n.keep(['peje-coins', 'monedas', 'Monster', 'Monster Energy', 'UNAM', 'MONSTER']);
   U.I18n.add('en', {
     // ---- por qué no puedes viajar (Rules.explain)

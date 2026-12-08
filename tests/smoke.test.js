@@ -2061,3 +2061,16 @@ test('perf: F3 muestra y oculta el contador de FPS en el Nivel y en el Menú', (
   KEYS.add('F3'); s.frame(1); assert.equal(t(s.scene), null, 'F3 otra vez lo oculta');
   const m = session('Menu'); m.frame(3); KEYS.add('F3'); m.frame(1); assert.match(t(m.scene), /FPS/); KEYS.add('F3'); m.frame(1); assert.equal(t(m.scene), null);
 });
+
+test('rendimiento: los diccionarios de idioma se cargan UNA vez aunque el código de los módulos corra en cada fotograma (el juego no se vuelve más lento con el tiempo)', () => {
+  delete globalThis.gdjs.UrbanMex; const s = session('Nivel'); s.frame(2); s.U.session.levelIndex = 3; delete s.scene._um; s.frame(5);
+  const I = s.U.I18n, antes = I.stats('en');
+  assert.ok(antes.tpl > 50 && antes.exact > 300, 'el diccionario de inglés está cargado: ' + JSON.stringify(antes));
+  const t0 = process.hrtime.bigint(); s.frame(50); const ms0 = Number(process.hrtime.bigint() - t0) / 1e6;
+  s.frame(400);
+  assert.deepEqual(I.stats('en'), antes, 'tras 450 fotogramas el diccionario sigue igual (antes crecía con cada fotograma)');
+  const t1 = process.hrtime.bigint(); s.frame(50); const ms1 = Number(process.hrtime.bigint() - t1) / 1e6;
+  assert.ok(ms1 < ms0 * 3 + 50, `50 fotogramas al final (${ms1.toFixed(0)} ms) no tardan mucho más que al principio (${ms0.toFixed(0)} ms)`);
+  // añadir lo mismo otra vez no duplica nada
+  I.add('en', { 'NIVEL {0} - {1}': 'LEVEL {0} - {1}', 'JUGAR': 'PLAY' }); assert.deepEqual(I.stats('en'), antes);
+});
