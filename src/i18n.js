@@ -11,7 +11,7 @@
   if (U.I18n) return;
 
   var LANGS = [['es', 'ESPANOL'], ['en', 'ENGLISH']];
-  var dict = {}, cache = {}, cacheN = 0, outs = {}, misses = {};
+  var dict = {}, cache = {}, cacheN = 0, outs = {}, misses = {}, loaded = {};
   var KEEP = [/^[^A-Za-zÀ-ÿ]*$/, /^[A-Z]{2,4}$/, /^\d+(?::\d\d)?\s?(AM|PM)?$/];     // sin letras (números, símbolos), siglas (LTE) y horas: no se traducen
   var proper = {};                                                                                 // nombres propios que se quedan igual (estaciones, ENGLISH / ESPANOL...)
   LANGS.forEach(function (l) { proper[l[1]] = true; });
@@ -22,15 +22,19 @@
     return { re: new RegExp('^' + re + '$'), lit: key.replace(/\{\d\}/g, '').length, holes: holes };
   }
 
-  /** Añade (o amplía) el diccionario de un idioma: { 'español': 'inglés' }. Las claves con {0}, {1}... son plantillas. */
+  /** Añade (o amplía) el diccionario de un idioma: { 'español': 'inglés' }. Las claves con {0}, {1}... son plantillas.
+   *  Es idempotente: volver a añadir lo mismo no cambia nada (antes cada llamada duplicaba las plantillas, ver once()). */
   function add(lang, map) {
-    var d = dict[lang] || (dict[lang] = { exact: {}, tpl: [] });
+    var d = dict[lang] || (dict[lang] = { exact: {}, tpl: [], byKey: {} }), changed = false, added = false;
     Object.keys(map).forEach(function (k) {
-      if (/\{\d\}/.test(k)) { var c = compile(k); c.to = map[k]; c.key = k; d.tpl.push(c); }
-      else d.exact[k] = map[k];
+      if (/\{\d\}/.test(k)) {
+        var c = d.byKey[k];
+        if (!c) { c = d.byKey[k] = compile(k); c.key = k; d.tpl.push(c); added = true; }
+        if (c.to !== map[k]) { c.to = map[k]; changed = true; }
+      } else if (d.exact[k] !== map[k]) { d.exact[k] = map[k]; changed = true; }
     });
-    d.tpl.sort(function (a, b) { return b.lit - a.lit; });                         // la plantilla más específica primero
-    cache = {}; cacheN = 0;
+    if (added) d.tpl.sort(function (a, b) { return b.lit - a.lit; });             // la plantilla más específica primero
+    if (changed) { cache = {}; cacheN = 0; }
   }
 
   function keepAsIs(s) { return KEEP.some(function (re) { return re.test(s); }) || proper[s] === true; }
@@ -48,6 +52,11 @@
 
   var I18n = {
     LANGS: LANGS, add: add, lookup: lookup,
+    /** En GDevelop el código de cada módulo (hoja Mod_*) se ejecuta en CADA fotograma: un diccionario se carga solo la primera vez.
+     *  once('lang-en') → true la primera vez y false después. Sin esto el juego se volvía más lento minuto a minuto. */
+    once: function (name) { if (loaded[name]) return false; loaded[name] = true; return true; },
+    /** Tamaño de los diccionarios (para las pruebas): { exact, tpl } del idioma. */
+    stats: function (lang) { var d = dict[lang || 'en']; return d ? { exact: Object.keys(d.exact).length, tpl: d.tpl.length } : { exact: 0, tpl: 0 }; },
     /** Idioma activo: 'es' o 'en'. */
     lang: function () { return U.session.lang === 'en' ? 'en' : 'es'; },
     setLang: function (l) { U.session.lang = l === 'en' ? 'en' : 'es'; cache = {}; cacheN = 0; U.Save.persist(); },

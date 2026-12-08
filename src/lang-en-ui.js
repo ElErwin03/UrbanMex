@@ -1,7 +1,7 @@
 /* UrbanMex · lang-en-ui — inglés: tutorial, pantalla de resultado, nivel (HUD, panel de estación, ventanas) y celular (ver i18n.js). */
 (function () {
   var U = gdjs.UrbanMex;
-  if (!U.I18n) return;
+  if (!U.I18n || !U.I18n.once('lang-en-ui')) return;                 // se carga una sola vez (el código de los módulos corre en cada fotograma)
   U.I18n.add('en', {
     // ---- menú: AJUSTES y MAS MODOS
     'MAS MODOS': 'MORE MODES', 'JUGAR INFINITO': 'PLAY INFINITE',

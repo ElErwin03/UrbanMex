@@ -1,7 +1,7 @@
 /* UrbanMex · lang-en — inglés: menús, accesibilidad, sonido, logros, créditos, celular y nivel (ver i18n.js). Noticias, niveles y eventos: lang-en-data.js; tutorial y resultado: lang-en-play.js. */
 (function () {
   var U = gdjs.UrbanMex;
-  if (!U.I18n) return;
+  if (!U.I18n || !U.I18n.once('lang-en')) return;                 // se carga una sola vez (el código de los módulos corre en cada fotograma)
   U.I18n.keep(['Fabian Enrique', 'Real Ramirez', 'Edwin Alberto', 'Barrera Franco', 'René Domínguez', 'Oscar', 'URBAN', 'MEX', 'v', 'X', 'B', 'P', 'PELIGRO!', 'LTE', 'GDevelop']);
   U.I18n.add('en', {
     // ---- menú principal
